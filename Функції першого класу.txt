@@ -1,0 +1,200 @@
+Звіт з лабораторної роботи
+Тема: Функції першого класу
+Виконав: Пономаренко Олег
+
+Завдання 1. Присвоєння функції змінній
+def square(x):
+    return x * x
+
+f = square        # присвоюємо функцію змінній
+print(f(5))       # 25
+print(f is square)  # True — та сама функція
+Пояснення: у Python функція є об'єктом першого класу. Змінна f зберігає посилання на об'єкт функції square (не результат виклику). Можна передавати, зберігати і викликати через будь-яке ім'я.
+
+Завдання 2. Список функцій
+def add_one(x): return x + 1
+def double(x):  return x * 2
+def square(x):  return x * x
+
+operations = [add_one, double, square]
+
+for op in operations:
+    print(f'{op.__name__}(10) = {op(10)}')
+
+# add_one(10) = 11
+# double(10)  = 20
+# square(10)  = 100
+
+Завдання 3. Універсальна функція apply
+def apply(func, x):
+    return func(x)
+
+print(apply(square, 4))   # 16
+print(apply(double, 4))   # 8
+print(apply(lambda x: x + 100, 4))  # 104
+
+Завдання 4. Калькулятор через функції
+def calculate(operation, a, b):
+    return operation(a, b)
+
+add = lambda a, b: a + b
+mul = lambda a, b: a * b
+sub = lambda a, b: a - b
+
+print(calculate(add, 10, 5))  # 15
+print(calculate(mul, 10, 5))  # 50
+print(calculate(sub, 10, 5))  # 5
+
+Завдання 5. Map-подібна функція
+def map_custom(func, data):
+    return [func(x) for x in data]
+
+print(map_custom(lambda x: x*x, [1, 2, 3]))  # [1, 4, 9]
+print(map_custom(double, [1, 2, 3]))          # [2, 4, 6]
+
+Завдання 6. Генератор функцій (multiplier)
+def multiplier(n):
+    return lambda x: x * n
+
+times3 = multiplier(3)
+times5 = multiplier(5)
+
+print(times3(5))   # 15
+print(times5(10))  # 50
+print(map_custom(times3, [1, 2, 3, 4]))  # [3, 6, 9, 12]
+
+Завдання 7. Closure (make_adder)
+def make_adder(n):
+    def adder(x):
+        return x + n  # n 'замкнуто' у замиканні
+    return adder
+
+add10 = make_adder(10)
+add20 = make_adder(20)
+
+print(add10(5))   # 15
+print(add10(100)) # 110
+print(add20(5))   # 25
+Closure (замикання) — це функція, яка «запам'ятовує» середовище, в якому була створена. adder запам'ятовує значення n із зовнішньої функції make_adder навіть після того, як make_adder завершила роботу.
+
+Завдання 8. Таблиця операцій (словник функцій)
+operations = {
+    '+': lambda a, b: a + b,
+    '-': lambda a, b: a - b,
+    '*': lambda a, b: a * b,
+    '/': lambda a, b: a / b if b != 0 else 'Error: div by zero'
+}
+
+print(operations['+'](2, 3))   # 5
+print(operations['-'](10, 4))  # 6
+print(operations['*'](3, 7))   # 21
+print(operations['/'](10, 2))  # 5.0
+
+Завдання 9. Динамічний вибір алгоритму
+def sort_asc(data):  return sorted(data)
+def sort_desc(data): return sorted(data, reverse=True)
+
+strategies = {
+    'asc':  sort_asc,
+    'desc': sort_desc
+}
+
+data = [3, 1, 4, 1, 5, 9, 2, 6]
+print(strategies['asc'](data))   # [1, 1, 2, 3, 4, 5, 6, 9]
+print(strategies['desc'](data))  # [9, 6, 5, 4, 3, 2, 1, 1]
+
+Завдання 10. Побудова pipeline
+from functools import reduce
+
+def pipeline(data, steps):
+    return reduce(lambda acc, step: step(acc), steps, data)
+
+result = pipeline(
+    [1, 2, 3, 4],
+    [
+        lambda x: [i for i in x if i % 2 == 0],  # фільтр парних
+        lambda x: [i * i for i in x]             # квадрати
+    ]
+)
+print(result)  # [4, 16]
+
+Завдання 11. Обробка даних
+numbers = [1, 2, 3, 4, 5]
+
+def process(data, func):
+    return [func(x) for x in data]
+
+print(process(numbers, lambda x: x * 2))     # [2, 4, 6, 8, 10]
+print(process(numbers, lambda x: x ** 2))    # [1, 4, 9, 16, 25]
+print(process(numbers, lambda x: x + 100))   # [101, 102, 103, 104, 105]
+
+Завдання 12. Обробка транзакцій
+transactions = [100, 200, 300]
+
+def apply_tax(rate):
+    return lambda amount: amount * (1 + rate)
+
+def apply_discount(percent):
+    return lambda amount: amount * (1 - percent)
+
+tax_20      = apply_tax(0.20)
+discount_10 = apply_discount(0.10)
+
+print(process(transactions, tax_20))       # [120.0, 240.0, 360.0]
+print(process(transactions, discount_10))  # [90.0, 180.0, 270.0]
+
+# Комбінований pipeline:
+result = pipeline(transactions, [discount_10, tax_20])
+# Зауваження: pipeline тут приймає список, а не одне число
+# Тому адаптуємо:
+combined = [tax_20(discount_10(t)) for t in transactions]
+print(combined)  # [108.0, 216.0, 324.0]
+
+Завдання 13. Rule Engine
+rules = [
+    lambda x: x + 10,
+    lambda x: x * 2,
+    lambda x: x - 5
+]
+
+def apply_rules(value, rules):
+    from functools import reduce
+    return reduce(lambda acc, rule: rule(acc), rules, value)
+
+print(apply_rules(5, rules))
+# Крок 1: 5 + 10 = 15
+# Крок 2: 15 * 2 = 30
+# Крок 3: 30 - 5 = 25
+# Результат: 25
+
+Завдання 14. Functional Calculator Engine
+engine = {
+    'add':    lambda a, b: a + b,
+    'mul':    lambda a, b: a * b,
+    'square': lambda x: x * x,
+    'sub':    lambda a, b: a - b,
+    'div':    lambda a, b: a / b
+}
+
+# Виклики:
+print(engine['add'](3, 4))     # 7
+print(engine['mul'](5, 6))     # 30
+print(engine['square'](7))     # 49
+print(engine['sub'](10, 3))    # 7
+print(engine['div'](15, 3))    # 5.0
+
+# Динамічне застосування:
+def run_engine(engine, op, *args):
+    if op not in engine:
+        return f'Unknown operation: {op}'
+    return engine[op](*args)
+
+print(run_engine(engine, 'add', 10, 20))    # 30
+print(run_engine(engine, 'square', 8))      # 64
+
+Висновок
+Функції першого класу — це функції, які можна присвоювати змінним, передавати як аргументи 
+і повертати з інших функцій. У Python всі функції є об'єктами першого класу.
+ Closure дозволяє функції «запам'ятовувати» контекст створення. 
+Словники функцій, pipeline та rule engine — практичне застосування цих концепцій 
+для побудови гнучких систем без умовних операторів.
